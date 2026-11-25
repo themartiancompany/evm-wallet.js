@@ -268,9 +268,7 @@ async function
     _provider,
     _retry,
     _request,
-    _success,
-    _wallet_dir,
-    _wallet_path_list;
+    _success;
   try {
     _target_network =
       _target_network_check(
