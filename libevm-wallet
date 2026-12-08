@@ -85,6 +85,11 @@ const
   _get =
     _crash_js_module._get;
 /* global
+     _global_get */
+const
+  _global_get =
+    _crash_js_module._global_get;
+/* global
      _homedir_get */
 const
   _homedir_get =
@@ -1258,7 +1263,8 @@ async function
     _network,
     _target_network,
     _tx,
-    _receipt;
+    _receipt,
+    _rpc;
   _debug =
     _debug_check(
       _debug);
@@ -1269,27 +1275,67 @@ async function
   const
     _rpc_get =
       _libevm_module._rpc_get;
-  [ _target_networks,
-    _target_network ] =
-    _target_networks_check(
+  try {
+    [ _target_networks,
+      _target_network ] =
+      _target_networks_check(
+        _target_networks);
+  }
+  catch(
+    _error) {
+    _msg =
+      "Error running '_target_networks_check' " +
+      "with arguments:";
+    _msg_error(
+      _msg,
+      0);
+    _echo2(
       _target_networks);
+    _echo2(
+      _error);
+    throw _error;
+  }
   const
     _rpc_get_args = [
       _target_networks,
       _debug
     ];
-  const
+  try {
     _rpc =
       await _rpc_get.apply(
         null,
         _rpc_get_args);
-  _msg =
-    `Using RPC address:`;
-  _msg_info(
-    _msg);
-  if ( quiet == "n" ) {
-    _echo(
-      _rpc);
+  }
+  catch(
+    _error) {
+    _msg =
+      "Error running '_rpc_get' " +
+      "with arguments:";
+    _msg_error(
+      _msg,
+      0);
+    _echo2(
+      _rpc_get_args);
+    _echo2(
+      _error);
+    throw _error;
+  }
+  const
+    _global =
+      _global_get();
+  const
+    _quiet =
+      _global[
+        "quiet"];
+  if ( _debug === "y" ) {
+    _msg =
+      `Using RPC address:`;
+    _msg_info(
+      _msg);
+    if ( quiet == "n" ) {
+      _echo(
+        _rpc);
+    }
   }
   if ( _target_command == "blocknumber" ) {
     const

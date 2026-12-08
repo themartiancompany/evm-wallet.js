@@ -36,7 +36,10 @@
     "ur",
     "themartiancompany",
     "dogeos",
+    "wallet",
+    "evm-wallet",
     "ethereum",
+    "ethereum-wallet",
     "evmfs",
     "libevm",
     "evm-toolchain"
@@ -65,11 +68,11 @@
   },
   "devDependencies": {
     "crash-js-webpack":
-      "^0.0.102",
+      "^0.0.103",
     "flatted":
       "^3.4.4",
     "eslint":
-      "^10.15.0",
+      "^10.16.0",
     "globals":
       "^17.3.0",
     "@eslint/js":
@@ -85,15 +88,15 @@
   },
   "dependencies": {
     "evm-chains-info":
-      "^0.0.45",
+      "^0.0.46",
     "libcrash-js":
-      "npm:crash-js@^1000000000000041.1000000000000001.1000000000000001",
+      "npm:crash-js@^1000000000000042.1000000000000001.1000000000000001",
     "ethers":
       "^6.17.0",
     "libevm":
-      "^0.0.62",
+      "^0.0.63",
     "yargs":
-      "18.0.0"
+      "18.2.1"
   },
   "optionalDependencies": {
     "erc20-tools":
@@ -113,10 +116,10 @@
     "evm-wallet.js":
       ".",
     "libcrash-js":
-      "npm:crash-js@^1000000000000041.1000000000000001.1000000000000001",
+      "npm:crash-js@^1000000000000042.1000000000000001.1000000000000001",
     "libevm": {
       ".":
-        "^0.0.62",
+        "^0.0.63",
       "evm-wallet":
         "../.."
     },

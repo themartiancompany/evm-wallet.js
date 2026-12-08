@@ -810,6 +810,7 @@ async function
       "booleans": [
         "h",
         "help",
+        "debug",
         "v",
         "verbose"
       ],
@@ -842,6 +843,20 @@ async function
          "verbose"] ) {
     _global[
       "quiet"] =
+      "n";
+  }
+  if ( _argv[
+         "debug"] ) {
+    _global[
+      "debug"] =
+      "y";
+    _global[
+      "verbose"] =
+      true;
+  }
+  else {
+    _global[
+      "debug"] =
       "n";
   }
   _set(
@@ -1228,10 +1243,26 @@ function
     "quiet"] =
     _argv_url_get(
       "quiet");
-  if ( _global[
-         "quiet"].length === 0 ) {
+  const
+    _quiet_length =
+      _global[
+        "quiet"].length
+  if ( _quiet_length === 0 ) {
     _global[
       "quiet"] =
+      "n";
+  }
+  _global[
+    "debug"] =
+    _argv_url_get(
+      "debug");
+  const
+    _debug_length =
+      _global[
+        "debug"].length
+  if ( _debug_length === 0 ) {
+    _global[
+      "debug"] =
       "n";
   }
 }
@@ -1281,7 +1312,8 @@ async function
       output_type,
       target_key,
       target_value,
-      target_networks
+      target_networks,
+      debug
     ];
   try {
     _results =
