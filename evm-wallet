@@ -101,6 +101,11 @@ const
   _msg_error =
     _libcrash._msg_error;
 /* global
+     _override_set */
+const
+  _override_set =
+    _libcrash._override_set;
+/* global
      _require */
 const
   _require =
@@ -115,11 +120,20 @@ const
     await import(
       "./libevm-wallet");
 /* global
-     _evm_wallet:
-       writable */
+     _call_auth_auto_detect */
+const
+  _call_auth_auto_detect =
+    _libevm_wallet._call_auth_auto_detect;
+/* global
+     _evm_wallet */
 const
   _evm_wallet =
     _libevm_wallet._evm_wallet;
+/* global
+     _target_networks_auto_detect */
+const
+  _target_networks_auto_detect =
+    _libevm_wallet._target_networks_auto_detect;
 const
   _libevm_module =
     await _require(
@@ -364,12 +378,29 @@ function
 
 function
   _target_key_auto_detect() {
-  if ( typeof(
-         target_key) == "undefined" ||
-       target_key == "" ) {
-    if ( target_command == "get" ) {
-      target_key =
+  const
+    _target_key =
+      _get(
+        "target",
+        "key");
+  const
+    _target_key_type =
+      typeof(
+        _target_key);
+  const
+    _target_command =
+      _get(
+        "target",
+        "command");
+  if ( _target_key_type === "undefined" ||
+       _target_key == "" ) {
+    if ( _target_command == "get" ) {
+      _target_key =
         "name";
+      _set(
+        "target",
+        "key",
+        _target_key);
     }
   }
 }
@@ -416,26 +447,24 @@ function
 
 async function 
   _overrides_set() {
-  if ( call_date == "" ) {
-    call_date =
-      _get_date_human();
-  }
-  if ( typeof(
-         wallet_name) == "undefined" ||
-       wallet_name == "" ) {
-    wallet_name =
-      "default";
-  }
-  if ( typeof(
-         target_command) == "undefined" ||
-       target_command == "" ) {
-    target_command =
-      "get";
-  }
-  if ( networks_all == "" ) {
-    networks_all =
-      "n";
-  }
+  let
+    _msg;
+  _override_set(
+    "call",
+    "date",
+    _get_date_human());
+  _override_set(
+    "wallet",
+    "name",
+    "default");
+  _override_set(
+    "target",
+    "command",
+    "get");
+  _override_set(
+    "networks",
+    "all",
+    "n");
   _tasks_parallel_auto_detect();
   _call_timeout_auto_detect();
   if ( config_dir == "" ) {
@@ -450,22 +479,18 @@ async function
       `${_homedir_get()}/.cache/evm-wallet`;
   }
   _target_key_auto_detect();
-  if ( balance_lifespan == "" ) {
-    balance_lifespan =
-      "3600";
-  }
-  if ( typeof(
-         retries_max) == "undefined" ||
-       retries_max == "" ) {
-    retries_max =
-      "2";
-  }
-  if ( typeof(
-         measure_unit) == "undefined" ||
-       measure_unit == "" ) {
-    measure_unit =
-      "ether";
-  }
+  _override_set(
+    "balance",
+    "lifespan",
+    "3600");
+  _override_set(
+    "retries",
+    "max",
+    "2");
+  _override_set(
+    "measure",
+    "unit",
+    "ether");
   if ( currency_type == "" ) {
     if ( currency_address == "" ) {
       currency_type =
@@ -476,42 +501,112 @@ async function
         "erc20";
     }
   }
-  if ( rpc_selection == "" ) {
-    // TODO:
-    //   remove all references to that
-    //   monster
-    rpc_selection =
-      "kirsh";
-  }
-  if ( explorer_selection == "" ) {
-    // TODO:
-    //   remove all references to that
-    //   humunculus
-    explorer_selection =
-      "kirsh";
-  }
+  _override_set(
+    "rpc",
+    "selection",
+    "kirsh");
+  _override_set(
+    "explorer",
+    "selection",
+    "kirsh");
   // TODO:
   //   explorers api keys, optional frankly
   //   since theres the evm-contracts-source-index
   const
-    _wallet_set_up =
-      await _wallet_overrides_set(
-        "evm-wallet",
-        wallet_name,
-        "y",
-        "n");
-  if ( target_networks.length < 1 &&
-       networks_all == "n" ) {
-    target_networks.push(
-      100);
+    _app_name =
+      "evm-wallet";
+  const
+    _wallet_name =
+      _get(
+        "wallet",
+        "name");
+  try {
+    await _call_auth_auto_detect();
+  }
+  catch(
+    _error) {
+    _msg =
+      "Error running '_call_auth_auto_detect'.";
+    _msg_error(
+      _msg,
+      0);
+    _echo2(
+      _error);
+    throw _error;
+  }
+  const
+    _call_auth =
+      _get(
+        "call",
+        "auth");
+  _override_set(
+    "qr",
+    "support",
+    "n");
+  const
+    _qr_support =
+      _get(
+        "qr",
+        "support");
+  try {
+    _target_networks_auto_detect()
+  }
+  catch(
+    _error) {
+    _msg =
+      "Error running '_target_networks_auto_detect'.";
+    _msg_error(
+      _msg,
+      0);
+    _echo2(
+      _error);
+    throw _error;
+  }
+  const
+    _wallet_override_set_args = [
+      _app_name,
+      _wallet_name,
+      _call_auth,
+      _qr_support,
+      _target_networks,
+    ];
+  try {
+    const
+      _wallet_set_up =
+        await _wallet_overrides_set.apply(
+          null,
+          _wallet_override_set_args);
+  }
+  catch(
+    _error) {
+    _msg =
+      "Error running '_wallet_override_set' " +
+      "with arguments:";
+    _msg_error(
+      _msg,
+      0);
+    _echo2(
+      _wallet_override_set_args);
+    _echo2(
+      _error);
+    throw _error;
   }
   _key_fingerprint_auto_detect();
-  _output_type_check();
-  // See https://github.com/openpgpjs/openpgpjs/issues/2004
-  if ( qr_support == "" ) {
-    qr_support =
-      "n";
+  try {
+    _output_type_check();
   }
+  catch(
+    _error) {
+    _msg =
+      "Error running '_output_type_check'.";
+    _msg_error(
+      _msg,
+      0);
+    _echo2(
+      _error);
+    throw _error;
+  }
+  // See https://github.com/openpgpjs/openpgpjs/issues/2004
   return true;
 }
 
@@ -767,7 +862,20 @@ async function
     // _global[
     //   "quiet"] =
     //   "n";
-    await _overrides_set();
+    try {
+      await _overrides_set();
+    }
+    catch(
+      _error) {
+      _msg =
+        "Error running '_overrides_set'.";
+      _msg_error(
+        _msg,
+        0);
+      _echo2(
+        _error);
+      throw _error;
+    }
     _usage(
       0);
   }
@@ -1272,12 +1380,42 @@ async function
 _global_variables();
 _libevm_global_variables();
 if ( await _cmdline_check(
-       "evm-wallet.js") == true ||
+       "evm-wallet.js") ||
      await _cmdline_check(
-       "evm-wallet") == true ) {
-  await _cmdline_parse();
+       "evm-wallet") ) {
+  try {
+    await _cmdline_parse();
+  }
+  catch(
+    _error) {
+    const
+      _msg =
+        "Error running '_cmdline_parse'.";
+    _msg_error(
+      _msg,
+      0);
+    _echo2(
+      _error);
+    _exit(
+      1);
+  }
 }
 else {
   _url_parse();
 }
-_main();
+try {
+  _main();
+}
+catch(
+  _error) {
+  const
+    _msg =
+      "Error running '_main'.";
+  _msg_error(
+    _msg,
+    1);
+  _echo2(
+    _error);
+  _exit(
+    1);
+}
