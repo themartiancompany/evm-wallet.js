@@ -563,6 +563,11 @@ async function
     throw _error;
   }
   const
+    _target_networks =
+      _get(
+        "target",
+        "networks");
+  const
     _wallet_override_set_args = [
       _app_name,
       _wallet_name,
