@@ -1197,12 +1197,13 @@ function
       "y";
   }
   else {
-    _msg =
-      `Unknown command '${_target_command}'.`;
+    const
+      _msg =
+        `Unknown command '${_target_command}'.`;
     _msg_error(
       _msg,
       0);
-    throw _error;
+    throw _msg;
   }
   _override_set(
     "call",

@@ -337,16 +337,29 @@ function
   _global[
     "verbose"] =
     "";
+  /* global
+       debug:
+         writable */
+  _global[
+    "debug"] =
+    "";
 }
 
 function
   _tasks_parallel_auto_detect() {
-  if ( networks_all == "y" ) {
-    tasks_parallel =
+  let
+    _tasks_parallel;
+  const
+    _networks_all =
+      _get(
+        "networks",
+        "all");
+  if ( _networks_all == "y" ) {
+    _tasks_parallel =
       10;
   }
-  else if ( networks_all == "n" ) {
-    tasks_parallel =
+  else if ( _networks_all == "n" ) {
+    _tasks_parallel =
       1;
   }
   else {
@@ -356,8 +369,13 @@ function
         `for variable '${tasks_parallel}'`;
     _msg_error(
       _msg,
-      1);
+      0);
+    throw _msg;
   }
+  _override_set(
+    "tasks",
+    "parallel",
+    _tasks_parallel);
 }
 
 function
@@ -378,11 +396,12 @@ function
 
 function
   _target_key_auto_detect() {
-  const
-    _target_key =
-      _get(
-        "target",
-        "key");
+  let
+    _target_key;
+  _target_key =
+    _get(
+      "target",
+      "key");
   const
     _target_key_type =
       typeof(
@@ -549,7 +568,7 @@ async function
         "qr",
         "support");
   try {
-    _target_networks_auto_detect()
+    _target_networks_auto_detect();
   }
   catch(
     _error) {
@@ -1259,7 +1278,7 @@ function
   const
     _debug_length =
       _global[
-        "debug"].length
+        "debug"].length;
   if ( _debug_length === 0 ) {
     _global[
       "debug"] =
