@@ -823,7 +823,8 @@ function
 async function 
   _cmdline_parse() {
   let
-    _help_display;
+    _help_display,
+    _msg;
   const
     _argv_args = {
       "booleans": [
@@ -1265,7 +1266,7 @@ function
   const
     _quiet_length =
       _global[
-        "quiet"].length
+        "quiet"].length;
   if ( _quiet_length === 0 ) {
     _global[
       "quiet"] =
