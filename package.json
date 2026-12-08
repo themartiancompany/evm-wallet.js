@@ -1,6 +1,6 @@
 { "name": "evm-wallet.js",
   "version":
-    "0.0.110",
+    "0.0.111",
   "description":
     "Cryptocurrency wallet for Ethereum Virtual Machine (EVM) compatible blockchain networks written in Javascript, part of the EVM Toolchain, depending on the Ethers library.",
   "funding": {
@@ -65,7 +65,7 @@
   },
   "devDependencies": {
     "crash-js-webpack":
-      "^0.0.97",
+      "^0.0.102",
     "flatted":
       "^3.4.4",
     "eslint":
@@ -85,19 +85,19 @@
   },
   "dependencies": {
     "evm-chains-info":
-      "^0.0.44",
+      "^0.0.45",
     "libcrash-js":
       "npm:crash-js@^1000000000000037.1000000000000001.1000000000000001",
     "ethers":
       "^6.17.0",
     "libevm":
-      "^0.0.60",
+      "^0.0.62",
     "yargs":
       "18.0.0"
   },
   "optionalDependencies": {
     "erc20-tools":
-      "^0.0.28"
+      "^0.0.30"
   },
   "overrides": {
     "evm-chains-info": {
@@ -116,7 +116,7 @@
       "npm:crash-js@^1000000000000037.1000000000000001.1000000000000001",
     "libevm": {
       ".":
-        "^0.0.60",
+        "^0.0.62",
       "evm-wallet":
         "../.."
     },

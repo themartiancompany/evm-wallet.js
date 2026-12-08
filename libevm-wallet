@@ -50,6 +50,11 @@ const
   _cat =
     _crash_js_module._cat;
 /* global
+     _debug_check */
+const
+  _debug_check =
+    _crash_js_module._debug_check;
+/* global
      _echo */
 const
   _echo =
@@ -1160,13 +1165,17 @@ async function
     _output_type,
     _target_key,
     _target_value,
-    _target_networks) {
+    _target_networks,
+    _debug) {
   let
     _msg,
     _network,
     _target_network,
     _tx,
     _receipt;
+  _debug =
+    _debug_check(
+      _debug);
   const
     _libevm_module =
       await _require(
@@ -1179,9 +1188,15 @@ async function
     _target_networks_check(
       _target_networks);
   const
+    _rpc_get_args = [
+      _target_networks,
+      _debug
+    ];
+  const
     _rpc =
-      await _rpc_get(
-        _target_networks);
+      await _rpc_get.apply(
+        null,
+        _rpc_get_args);
   _msg =
     `Using RPC address:`;
   _msg_info(
