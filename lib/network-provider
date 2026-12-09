@@ -104,11 +104,15 @@ const
   _require =
     _libcrash._require;
 /* global
-     _set:
-       writable */
+     _set */
 const
   _set =
     _libcrash._set;
+/* global
+     _verbose_check */
+const
+  _verbose_check =
+    _libcrash._verbose_check;
 const
   _ethers_module =
     await _require(
@@ -210,7 +214,7 @@ function
         _provider._getConnection);
     if ( _get_connection_type == "undefined" ) {
       _msg =
-        "Probably a dummy connection method";
+        "Probably a dummy connection method:";
       _msg_info(
         _msg);
       if ( _quiet == "n" ) {
@@ -426,6 +430,155 @@ async function
   return _rpc;
 }
 
+function
+  _timeout_check(
+    _timeout,
+    _verbose) {
+  let
+    _msg,
+    _timeout_get;
+  try {
+    _verbose =
+      _verbose_check(
+        _verbose);
+  }
+  catch(
+    _error) {
+    _msg =
+      "Error running '_verbose_check' with " +
+      `argument '${_verbose}'.`;
+    _msg_error(
+      _msg,
+      0);
+    _echo2(
+      _error);
+    throw _error;
+  }
+  const
+    _default =
+      ""; // 300000;
+  _timeout_get = 
+    false;
+  const 
+    _timeout_type =
+      typeof(
+        _timeout);
+  if ( _timeout_type === "number" ||
+       _timeout_type === "bigint" ) {
+    true;
+  }
+  else if ( _timeout_type === "undefined" ) {
+    if ( _verbose === "y" ) {
+      _msg =
+        "Network provider timeout " +
+        `undefined, setting default '${_default}'.`;
+      _msg_info(
+        _msg);
+    }
+    _timeout_get =
+      true;
+  }
+  else if ( _timeout_type === "string" ) {
+    if ( _timeout.length < 1 ) {
+      if ( _verbose === "y" ) {
+        _msg =
+          "Network provider timeout is an empty " +
+          `string, setting default '${_default}'.`;
+        _msg_info(
+          _msg);
+      }
+      _timeout_get =
+        true;
+    }
+    else {
+      if ( _verbose === "y" ) {
+        _msg =
+          "Network provider timeout is the string " +
+          `'${_timeout}', converting into a number.`;
+        _msg_info(
+          _msg);
+      }
+      const
+        _timeout_num =
+          Number(
+            _timeout);
+      if ( isNaN(
+             _timeout_num) ) {
+        _msg =
+          "Network provider timeout " +
+          `'${_timeout}' can't be converted into ` +
+          "a number.";
+        _msg_error(
+          _msg,
+          0);
+         throw _msg;
+      }
+      _timeout =
+        _timeout_num;
+    }
+  }
+  else if ( _timeout_type === "object" ) {
+    if ( _timeout === "null" ) {
+      if ( _verbose === "y" ) {
+        _msg =
+          "Network provider timeout is 'null' " +
+          `string, setting default '${_default}'.`;
+        _msg_info(
+          _msg);
+      }
+      _timeout_get =
+        true;
+    }
+    else {
+      const
+        _timeout_keys =
+          Object.keys(
+            _timeout);
+      if ( _timeout_keys.length < 1 ) {
+        if ( _verbose === "y" ) {
+          _msg =
+            "Network provider timeout is an empty " +
+            `object, setting default '${_default}'.`;
+          _msg_info(
+            _msg);
+        }
+        _timeout_get =
+          true;
+      }
+      else {
+        _msg =
+          "Network provider timeout is an object, " +
+          "but it should be a non-negative integer.";
+        _msg_error(
+          _msg,
+          0);
+         throw _msg;
+      }
+    }
+  }
+  else {
+    _msg =
+      "Network provider timeout has type " +
+      `'${_timeout_type}', but it should be a non-negative integer.`;
+    _msg_error(
+      _msg,
+      0);
+  }
+  if ( _timeout_get ) {
+    _timeout =
+      _default;
+  }
+  if ( _timeout < 0 ) {
+    _msg =
+      "Timeout should be a non-negative integer.";
+    _msg_error(
+      _msg,
+      0);
+    throw _msg;
+  }
+  return _timeout;
+}
+
 async function
   _provider_get(
     _target_network,
@@ -433,7 +586,8 @@ async function
     _chain_id,
     _chain_name,
     _timeout,
-    _timeout_set) {
+    _timeout_set,
+    _verbose) {
   let
     _default_network,
     _get_default_provider_args,
@@ -447,6 +601,23 @@ async function
     _rpc_resolve_args,
     _rpc_retrieve,
     _target_network_starts_with;
+  try {
+    _verbose =
+      _verbose_check(
+        _verbose);
+  }
+  catch(
+    _error) {
+    _msg =
+      "Error running '_verbose_check' with " +
+      `argument '${_verbose}'.`;
+    _msg_error(
+      _msg,
+      0);
+    _echo2(
+      _error);
+    throw _error;
+  }
   const
     _global =
       _global_get();
@@ -463,10 +634,12 @@ async function
     _chain_id_type =
       typeof(
         _chain_id);
-  _msg =
-    `Selected network: '${_target_network}'.`;
-  _msg_info(
-    _msg);
+  if ( _verbose === "y" ) {
+    _msg =
+      `Selected network: '${_target_network}'.`;
+    _msg_info(
+      _msg);
+  }
   if ( _network_type === "undefined" ) {
     _msg =
       "Variable '_target_network' " +
@@ -632,11 +805,13 @@ async function
       }
     }
     else {
-      _msg =
-        "Target network is the string " +
-        `'${_target_network}.'`;
-      _msg_info(
-        _msg);
+      if ( _verbose === "y" ) {
+        _msg =
+          "Target network is the string " +
+          `'${_target_network}.'`;
+        _msg_info(
+          _msg);
+      }
     }
   }
   else {
@@ -831,51 +1006,69 @@ async function
     }
   }
   const
-    _timeout_type =
-      typeof(
-        _timeout);
-  if ( _timeout_type === "undefined" ) {
+    _timeout_check_args = [
+      _timeout,
+      _verbose
+    ];
+  try {
     _timeout =
-      300;
-    _timeout_set =
-      false;
-    _msg =
-      "Timeout variable undefined, " +
-      `setting default value ('${_timeout}').`;
-    _msg_info(
-      _msg);
+      _timeout_check.apply(
+        null,
+        _timeout_check_args);
   }
-  else if ( _timeout_type === "string" ) {
-    if (_timeout.length < 1 ) {
-      _timeout =
-        300;
+  catch(
+    _error) {
+    _msg =
+      "Error running '_timeout_check' " +
+      "with arguments:";
+    _msg_error(
+      _msg,
+      0);
+    _echo2(
+      _timeout_check_args);
+    _echo2(
+      _error);
+    throw _error;
+  }
+  const
+    _timeout_set_type =
+      typeof(
+        _timeout_set);
+  if ( _timeout_set_type === "undefined" ) {
+    if ( _timeout === "" ) {
       _timeout_set =
         false;
-      _msg =
-        "Timeout variable not set, " +
-        `setting default value ('${_timeout}').`;
-      _msg_info(
-        _msg);
     }
-    else {
-      _msg =
-        "Timeout variable set to " +
-        `'${_timeout}'.`;
-      _msg_info(
-        _msg);
+    else if ( 0 < _timeout ) {
       _timeout_set =
         true;
     }
   }
-  else if ( _timeout_type === "number" ||
-            _timeout_type === "bigint" ) {
-    _msg =
-      "Timeout variable set to " +
-      `'${_timeout}'.`;
-    _msg_info(
-      _msg);
-    _timeout_set =
-      true;
+  else if ( _timeout_set_type === "boolean" ) {
+    true;
+  }
+  else if ( _timeout_set_type === "string" ) {
+    if ( _timeout_set === "y" ) {
+      _timeout_set =
+        true;
+    }
+    else if ( _timeout_set === "n" ) {
+      _timeout_set =
+        false;
+    }
+    else if ( _timeout_set === "" ) {
+      _timeout_set =
+        false;
+    }
+    else {
+      _msg =
+        "Unknown value for variable " +
+        `'timeout set' ('${_timeout_set}').`;
+      _msg_error(
+        _msg,
+        0);
+      throw _msg;
+    }
   }
   else {
     _msg =
@@ -886,9 +1079,6 @@ async function
       0);
     throw _msg;
   }
-  _timeout =
-    Number(
-      _timeout);
   _get_default_provider_args =
     [];
   _network_new_opts = [
@@ -896,12 +1086,13 @@ async function
   ];
   _provider_opts =
     {};
-  if ( _target_network == "gnosis" ) {
+  if ( _target_network === "gnosis" ) {
     _rpc =
       "https://rpc.gnosischain.com";
-    _default_network = _rpc;
+    _default_network =
+      _rpc;
   } 
-  else if ( _target_network == "ethereum" ) {
+  else if ( _target_network === "ethereum" ) {
     if ( _api_key != "" ) {
       _default_network =
         "etherscan";
@@ -925,10 +1116,12 @@ async function
     _default_network =
       _target_network;
   }
-  _msg =
-    `Provider RPC url: '${_default_network}'`;
-  _msg_info(
-    _msg);
+  if ( _verbose === "y" ) {
+    _msg =
+      `Provider RPC url: '${_default_network}'`;
+    _msg_info(
+      _msg);
+  }
   if ( _default_network == "" ) {
     _default_network =
       "mainnet";
@@ -1013,8 +1206,10 @@ async function
       _error);
     throw _error;
   }
-  _msg_info_provider_generated(
-    _provider);
+  if ( _verbose === "y" ) {
+    _msg_info_provider_generated(
+      _provider);
+  }
   return _provider;
 }
 

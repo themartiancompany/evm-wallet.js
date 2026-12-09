@@ -89,6 +89,11 @@ const
 const
   _set =
     _libcrash._set;
+/* global
+     _verbose_check */
+const
+  _verbose_check =
+    _libcrash._verbose_check;
 const
   _ethers_module =
     await _require(
@@ -200,12 +205,30 @@ function
 
 function
   _phrase_get(
-    _seed) {
+    _seed,
+    _verbose) {
   let
     _phrase,
     _seed_is_phrase,
     _seed_type,
     _seed_words;
+  try {
+    _verbose =
+      _verbose_check(
+        _verbose);
+  }
+  catch(
+    _error) {
+    _msg =
+      "Error running '_verbose_check' with " +
+      `argument '${_verbose}'.`;
+    _msg_error(
+      _msg,
+      0);
+    _echo2(
+      _error);
+    throw _error;
+  }
   _seed_type =
     typeof(
       _seed);
@@ -283,9 +306,11 @@ function
       }
     }
   }
-  _msg_info_seed_loaded(
-    _seed,
-    _seed_type);
+  if ( _verbose === "y" ) {
+    _msg_info_seed_loaded(
+      _seed,
+      _seed_type);
+  }
   return _phrase;
 }
 
@@ -328,10 +353,28 @@ async function
   let
     _msg,
     _password_show,
+    _phrase,
     _phrase_show,
     _provider_attach,
     _seed_exists,
     _signer;
+  try {
+    _verbose =
+      _verbose_check(
+        _verbose);
+  }
+  catch(
+    _error) {
+    _msg =
+      "Error running '_verbose_check' with " +
+      `argument '${_verbose}'.`;
+    _msg_error(
+      _msg,
+      0);
+    _echo2(
+      _error);
+    throw _error;
+  }
   const
     _global =
       _global_get();
@@ -349,13 +392,11 @@ async function
     _wallet_type =
       typeof(
         _wallet);
-  if ( typeof(
-         _verbose) == "undefined" ||
-       _verbose == "" ) {
-    _verbose="n" 
-  }
-  if ( typeof(
-         _password) == "undefined" ||
+  const
+    _password_type =
+      typeof( 
+        _password);
+  if ( _password_type == "undefined" ||
        _password != "" ) {
     _password_show="****" 
   }
@@ -381,12 +422,46 @@ async function
   _wallet_exists(
     _path);
   const
+    _phrase_get_args = [
+      _seed,
+      _verbose
+    ];
+  try {
     _phrase =
-      _phrase_get(
-        _seed);
-  _wallet =
-    _hdnode_wallet.fromPhrase(
-      _phrase);
+      _phrase_get.apply(
+        null,
+        _phrase_get_args);
+  }
+  catch(
+    _error) {
+    _msg =
+      "Error running '_phrase_get' " +
+      "with arguments:";
+    _msg_error(
+      _msg,
+      0);
+    _echo2(
+      _phrase_get_args);
+    _echo2(
+      _error);
+    throw _error;
+  }
+  try {
+    _wallet =
+      _hdnode_wallet.fromPhrase(
+        _phrase);
+  }
+  catch(
+    _error) {
+    _msg =
+      "Error running '_from_phrase'.";
+    _msg_error(
+      _msg,
+      0);
+    _echo2(
+      _error);
+    throw _error;
+  }
   // _wallet.provider =
   //   _provider;
   const
@@ -397,20 +472,22 @@ async function
     false;
   if ( _provider_type === "undefined" ) {
     _msg =
-      "Provider undefined, attaching"
+      "Provider undefined, attaching " +
       "none.";
     _msg_info(
       _msg);
   }
   else if ( _provider_type === "object" ) {
-    _msg =
-      "Provider undefined, attaching"
-      "none.";
-    _msg_info(
-      _msg);
-    if ( _quiet == "n" ) {
-      _echo2(
-        _provider);
+    if ( _verbose === "y" ) {
+      _msg =
+        "Provider is the following object, attaching " +
+        "it.";
+      _msg_info(
+        _msg);
+      if ( _quiet == "n" ) {
+        _echo2(
+          _provider);
+      }
     }
     _provider_attach =
       true;

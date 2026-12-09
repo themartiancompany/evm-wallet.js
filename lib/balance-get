@@ -131,6 +131,11 @@ const
 const
   _sleep =
     _libcrash._sleep;
+/* global
+     _verbose_check */
+const
+  _verbose_check =
+    _libcrash._verbose_check;
 const
   _ethers_module =
     await _require(
@@ -249,7 +254,8 @@ async function
     _display_unit,
     _output_file,
     _retries_max,
-    _call_timeout) {
+    _call_timeout,
+    _verbose) {
   let
     _balance,
     _balance_ether,
@@ -265,6 +271,23 @@ async function
     _wallet_dir,
     _wallet_path_list,
     _wallet_path;
+  try {
+    _verbose =
+      _verbose_check(
+        _verbose);
+  }
+  catch(
+    _error) {
+    _msg =
+      "Error running '_verbose_check'.";
+    _msg_error(
+      _msg,
+      0);
+    _echo2(
+      _error);
+    throw _error;
+  }
+
   try {
     _target_network =
       _target_network_check(
@@ -353,8 +376,10 @@ async function
       _error);
     throw _error;
   }
-  _msg_info_provider_generated(
-    _provider);
+  if ( _verbose === "y" ) {
+    _msg_info_provider_generated(
+      _provider);
+  }
   if ( _target_address == "" ) {
     const
       _wallet_get_opts = [
@@ -384,12 +409,14 @@ async function
     _target_address =
       _wallet.address;
   }
-  _msg =
-    `Retrieving balance for ` +
-    `address '${_target_address}' on ` +
-    `network '${_target_network}'.`;
-  _msg_info(
-    _msg);
+  if ( _verbose === "y" ) {
+    _msg =
+      `Retrieving balance for ` +
+      `address '${_target_address}' on ` +
+      `network '${_target_network}'.`;
+    _msg_info(
+      _msg);
+  }
   while ( _success == false &&
           _retry < _retries_max ) {
     try {
@@ -405,7 +432,7 @@ async function
           "_provider_get_balance",
           _call_timeout,
           "native",
-	  "getBalance");
+          "getBalance");
       if ( _display_unit == "" ) {
         _display_unit =
           "ether";
@@ -448,8 +475,10 @@ async function
        _retry == _retries_max ) {
     _msg =
       "Error retrieving balance.";
+    _msg_error(
+      _msg,
+      0);
     throw _msg;
-    return _balance;
   }
   return _balance;
 }

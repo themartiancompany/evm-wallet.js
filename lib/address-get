@@ -108,7 +108,11 @@ const
 const
   _set =
     _libcrash._set;
-
+/* global
+     _verbose_check */
+const
+  _verbose_check =
+    _libcrash._verbose_check;
 const
   _wallet_get_module =
     await import(
@@ -182,20 +186,42 @@ async function
     _api_key_path,
     _chain_id,
     _chain_name,
-    _output_file) {
+    _output_file,
+    _verbose) {
   let
     _api_key,
+    _msg,
     _output_file_write,
-    _provider;
+    _provider,
+    _wallet;
+  try {
+    _verbose =
+      _verbose_check(
+        _verbose);
+  }
+  catch(
+    _error) {
+    _msg =
+      "Error running '_verbose_check' with " +
+      `argument '${_verbose}'.`;
+    _msg_error(
+      _msg,
+      0);
+    _echo2(
+      _error);
+    throw _error;
+  }
   _output_file_write =
     true;
-  if ( typeof(
-         _wallet_seed) == "undefined" ||
+  const
+    _wallet_seed_type =
+      typeof(
+        _wallet_seed);
+  if ( _wallet_seed_type == "undefined" ||
        _wallet_seed == "" ||
        _wallet_seed == [] ) {
-    const
-      _msg =
-        "No input seed file or phrase.";
+    _msg =
+      "No input seed file or phrase.";
     _msg_error(
       _msg,
       0);
@@ -229,11 +255,20 @@ async function
         _api_key_path);
   }
   const
+    _timeout =
+      30000;
+  const
+    _timeout_set =
+      false;
+  const
     _provider_get_args = [
       _target_network,
       _api_key,
       _chain_id,
-      _chain_name
+      _chain_name,
+      _timeout,
+      _timeout_set,
+      _verbose
     ];
   try {
     _provider =
@@ -255,20 +290,38 @@ async function
       _error);
     throw _error;
   }
-  _msg_info_provider_generated(
-    _provider);
+  if ( _verbose === "y" ) {
+    _msg_info_provider_generated(
+      _provider);
+  }
   const
-    _wallet_get_opts = [
+    _wallet_get_args = [
       _wallet_path,
       _wallet_password,
       _wallet_seed,
-      _provider
+      _provider,
+      _verbose
     ];
-  const
+  try {
     _wallet =
       await _wallet_get.apply(
         null,
-        _wallet_get_opts);
+        _wallet_get_args);
+  }
+  catch(
+    _error) {
+    _msg =
+      "Error running '_wallet_get' " +
+      "with arguments:";
+    _msg_error(
+      _msg,
+      0);
+    _echo2(
+      _wallet_get_args);
+    _echo2(
+      _error);
+    throw _error;
+  }
   const
     _address =
       _wallet.address;
