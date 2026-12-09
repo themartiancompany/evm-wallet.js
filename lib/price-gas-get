@@ -146,6 +146,11 @@ const
 const
   _sleep =
     _libcrash._sleep;
+/* global
+     _verbose_check */
+const
+  _verbose_check =
+    _libcrash._verbose_check;
 const
   _ethers_module =
     await _require(
@@ -273,7 +278,6 @@ function
     "";
 }
 
-
 async function
   _price_gas_get(
     _target_network,
@@ -299,6 +303,22 @@ async function
     _request,
     _success;
   try {
+    _verbose =
+      _verbose_check(
+        _verbose);
+  }
+  catch(
+    _error) {
+    _msg =
+      "Error running '_verbose_check'.";
+    _msg_error(
+      _msg,
+      0);
+    _echo2(
+      _error);
+    throw _error;
+  }
+  try {
     _target_network =
       _target_network_check(
         _target_network);
@@ -313,12 +333,6 @@ async function
     _echo2(
       _error);
     throw _error;
-  }
-  if ( typeof(
-         _verbose) == 'undefined' ||
-       _verbose == "" ) {
-    _verbose =
-      "n";
   }
   if ( typeof(
          _output_type) == 'undefined' ||
@@ -443,8 +457,8 @@ async function
   while ( _success == false &&
           _retry < _retries_max ) {
     try {
-      _fee_data = await
-        _provider.getFeeData();
+      _fee_data =
+        await _provider.getFeeData();
       if ( _verbose == "y" ) {
         _echo(
           _fee_data);
